@@ -4,12 +4,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-
-#ifdef _WIN32
-#include <windows.h>
-#elif __linux__
-#include <unistd.h>
-#endif
+#include <thread>
+#include <chrono>
 
 unsigned char chip8_fontset[] = {
         0xF0, 0x90, 0x90, 0x90, 0xF0,		// 0
@@ -74,6 +70,9 @@ void chip8::initialize() {
 }
 
 void chip8::emulateCycle() {
+	using clock = std::chrono::steady_clock;
+	constexpr auto frame_duration = std::chrono::milliseconds(1'000 / 60);
+	auto next_frame = clock::now();
     opcode = (memory[pc] << 8) | memory[pc + 1];
 
     printf("0x%x\n", opcode);
@@ -323,18 +322,14 @@ void chip8::emulateCycle() {
             printf("Unknown opcode: 0x%X\n", opcode);
     }
 
-#ifdef _WIN32
-    Sleep(1);
-#elif __linux__
-	// https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocation.html
-	// can use floating point
-	sleep(0.0001);
-#endif
+	next_frame += frame_duration;
+	//std::this_thread::sleep_until(next_frame);
+	auto time_now = clock::now();
 
-    if (delay_timer > 0)
+    if (time_now >= next_frame && delay_timer > 0)
         --delay_timer;
 
-    if (sound_timer > 0) {
+    if (time_now >= next_frame && sound_timer > 0) {
         if (sound_timer == 1)
             printf("BEEP!\n");
         --sound_timer;
