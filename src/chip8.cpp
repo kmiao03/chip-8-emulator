@@ -323,7 +323,13 @@ void chip8::emulateCycle() {
             printf("Unknown opcode: 0x%X\n", opcode);
     }
 
+#ifdef _WIN32
     Sleep(1);
+#elif __linux__
+	// https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocation.html
+	// can use floating point
+	sleep(0.0001);
+#endif
 
     if (delay_timer > 0)
         --delay_timer;
@@ -337,7 +343,7 @@ void chip8::emulateCycle() {
 
 void chip8::debugRender()
 {
-    printf("%Opcode: %x\n", opcode);
+    printf("Opcode: %x\n", opcode);
     // Draw
     for (int y = 0; y < 32; ++y)
     {
@@ -379,7 +385,7 @@ bool chip8::loadApplication(const char* filename) {
 
     // read the whole file into buffer
     size_t result = fread(buffer, sizeof(char), fileSize, fptr);
-    if (result != fileSize) {
+    if (result != (size_t) fileSize) {
         printf("Reading Error\n");
         return false;
     }
