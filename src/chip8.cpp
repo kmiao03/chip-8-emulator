@@ -88,7 +88,7 @@ void chip8::updateTimer() {
 
     if (now - sound_clock >= frame_duration && sound_timer > 0) {
         if (sound_timer == 1)
-            printf("\a");
+            printf("\a\n");
         --sound_timer;
         sound_clock += frame_duration;
     }
