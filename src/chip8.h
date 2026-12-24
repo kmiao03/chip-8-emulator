@@ -1,3 +1,6 @@
+#include <chrono>
+
+
 class chip8 {
     public:
         chip8();
@@ -12,6 +15,7 @@ class chip8 {
         bool drawFlag;
 
         void debugRender();
+        void updateTimer();
 
     private:
         unsigned short opcode;   // has the length of 2 bytes, (a char is only 1 byte)
@@ -30,5 +34,11 @@ class chip8 {
         // stack and stack pointer
         unsigned short stack[16];
         unsigned short sp;
+
+        std::chrono::time_point<std::chrono::steady_clock> delay_clock;
+        std::chrono::time_point<std::chrono::steady_clock> sound_clock;
+
+		bool keyPress;
+		int keyIndex;
 
 };

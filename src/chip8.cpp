@@ -5,7 +5,9 @@
 #include <cstring>
 #include <ctime>
 #include <thread>
-#include <chrono>
+// #include <chrono>
+
+constexpr auto frame_duration = std::chrono::milliseconds(1'000 / 60);
 
 unsigned char chip8_fontset[] = {
         0xF0, 0x90, 0x90, 0x90, 0xF0,		// 0
@@ -35,10 +37,15 @@ chip8::~chip8() {
 }
 
 void chip8::initialize() {
+    using clock = std::chrono::steady_clock;
     pc = 0x200;
     opcode = 0;
     I = 0;
     sp = 0;
+    delay_clock = clock::now();
+    sound_clock = clock::now();
+	keyPress = false;
+	keyIndex = 0;
 
     // Clear display
     for (int i = 0; i < 2048; ++i)
@@ -69,10 +76,27 @@ void chip8::initialize() {
     srand(time(NULL));
 }
 
+void chip8::updateTimer() {
+    using clock = std::chrono::steady_clock;
+    // we can have at most once happen in each loop?
+    // our machine should be able to run quick enough in 60Hz
+	auto now = clock::now();
+    if (now - delay_clock >= frame_duration && delay_timer > 0) {
+        --delay_timer;
+        delay_clock += frame_duration;
+    }
+
+    if (now - sound_clock >= frame_duration && sound_timer > 0) {
+        if (sound_timer == 1)
+            printf("\a");
+        --sound_timer;
+        sound_clock += frame_duration;
+    }
+}
+
 void chip8::emulateCycle() {
-	using clock = std::chrono::steady_clock;
-	constexpr auto frame_duration = std::chrono::milliseconds(1'000 / 60);
-	auto next_frame = clock::now();
+    using clock = std::chrono::steady_clock;
+	// auto next_frame = clock::now();
     opcode = (memory[pc] << 8) | memory[pc + 1];
 
     //printf("0x%x\n", opcode);
@@ -278,29 +302,39 @@ void chip8::emulateCycle() {
                 break;
             case 0x000A: // 0xFX0A: a key press is awaited, and then stored in VX.
             {
-                bool keyPress = false;
+				bool done = false;
 
-                for (int i = 0; i < 16; i++) {
-                    if (key[i]) {
-                        V[VX] = i;
-                        keyPress = true;
+				if (!keyPress) {
+                    for (int i = 0; i < 16; i++) {
+                        if (key[i]) {
+                            //V[VX] = i;
+                            keyPress = true;
+							keyIndex = i;
+                        }
                     }
-                }
-
-                // if not received key press, run this cycle again.
-                if (!keyPress)
-                    return;
-
+				} else {
+					if (!key[keyIndex]) {
+						done = true;
+					}
+				}
+                updateTimer();
+				if (!done)
+					return;
+				V[VX] = keyIndex;
+				keyPress = false;
+				keyIndex = 0;
                 pc += 2;
             }
                 break;
 
             case 0x0015: // 0xFX15: set the delay timer to VX
                 delay_timer = V[VX];
+                delay_clock = clock::now();
                 pc += 2;
                 break;
             case 0x0018: // 0xFX18: set the sound timer to VX
                 sound_timer = V[VX];
+                sound_clock = clock::now();
                 pc += 2;
                 break;
             case 0x001E: // 0xFX1E: adds VX to I. VF is not affected (in common practice).
@@ -334,19 +368,7 @@ void chip8::emulateCycle() {
         default:
             printf("Unknown opcode: 0x%X\n", opcode);
     }
-
-	next_frame += frame_duration;
-	//std::this_thread::sleep_until(next_frame);
-	auto time_now = clock::now();
-
-    if (time_now >= next_frame && delay_timer > 0)
-        --delay_timer;
-
-    if (time_now >= next_frame && sound_timer > 0) {
-        if (sound_timer == 1)
-            printf("BEEP!\n");
-        --sound_timer;
-    }
+    updateTimer();
 }
 
 void chip8::debugRender()
