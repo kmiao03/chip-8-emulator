@@ -1,4 +1,6 @@
-![CHIP-8 Emulator](./title.png)
+<p align="center">
+  <img alt="Title Image" src="./title.png" />
+</p>
 <p align="center">CHIP-8 emulator, implemented in C++ with FreeGLUT</p>
 
 ---
