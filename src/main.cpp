@@ -15,7 +15,7 @@ int window_width = WINDOW_WIDTH * modifier;
 int window_height = WINDOW_HEIGHT * modifier;
 
 // key mapping for processing keyboard input.
-char keyMap[] = "1234qwerasdfzxcv";
+char keyMap[] = "x123qweasdzc4rfv";
 
 //void setupGraphics();
 void display();
@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
 
     glutInitWindowSize(window_width, window_height);
     glutInitWindowPosition(320, 320);
-    glutCreateWindow("chip8 emulator created by Kevin Miao");
+    glutCreateWindow("chip-8 emulator");
     
     glutReshapeFunc(resizeFunc);
     glutDisplayFunc(display);
@@ -112,7 +112,7 @@ void keyboardDown(unsigned char key, int x, int y) {
     for (int i = 0; i < 16; i++) {
         if (key == keyMap[i]) {
             myChip8.key[i] = 1;
-            //printf("%c 0x%X\n", key, i); // for debugging purposes
+            printf("%c 0x%X\n", key, i); // for debugging purposes
         }
     }
     

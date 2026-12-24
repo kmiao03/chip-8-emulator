@@ -75,7 +75,7 @@ void chip8::emulateCycle() {
 	auto next_frame = clock::now();
     opcode = (memory[pc] << 8) | memory[pc + 1];
 
-    printf("0x%x\n", opcode);
+    //printf("0x%x\n", opcode);
 
     int VX = (opcode & 0x0F00) >> 8;
     int VY = (opcode & 0x00F0) >> 4;
