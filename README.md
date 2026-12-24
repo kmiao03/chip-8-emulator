@@ -28,7 +28,7 @@ Tutorials on writing a CHIP-8 emulator:
 - https://tobiasvl.github.io/blog/write-a-chip-8-emulator/
 
 Testing this implementation:
-- [test suits](https://github.com/Timendus/chip8-test-suite/tree/main)
+- [test suites](https://github.com/Timendus/chip8-test-suite/tree/main)
 
 ### License
 
